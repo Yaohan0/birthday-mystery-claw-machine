@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { CONFIG } from './config.js';
-import { birthdayLabel, countdownParts, getBirthdayState, singaporeDateKey } from './time.js';const PROGRESS_KEY = 'birthday-claw-progress-v4';
+import { birthdayLabel, countdownParts, getBirthdayState, singaporeDateKey } from './time.js';
+
+const PROGRESS_KEY = 'birthday-claw-progress-v4';
 
 function readProgress(key = PROGRESS_KEY) {
   try {
@@ -62,8 +64,14 @@ function CapsuleReveal({ capsule, onClose }) {
     <section className="reveal-card" role="dialog" aria-modal="true" aria-labelledby="reveal-title">
       <button className="close-button" type="button" onClick={onClose} aria-label="Close message">×</button>
       <div className={`reveal-capsule capsule-${capsule.color}`}>{capsule.emoji}</div>
-      <p className="eyebrow">CLUE UNLOCKED</p>
-      <h2 id="reveal-title">Your capsule says…</h2>
+      {capsule.image && <img
+        className="reveal-image"
+        src={`${import.meta.env.BASE_URL}${capsule.image}`}
+        alt={capsule.imageAlt || ''}
+        style={{ display: 'block', width: 'min(100%, 280px)', maxHeight: 190, objectFit: 'contain', margin: '0 auto 18px', border: '1px solid #f1e5e4', borderRadius: 14, background: '#fff', boxShadow: '0 8px 22px #ab75851a' }}
+      />}
+      <p className="eyebrow">{capsule.type === 'decoy' ? 'NOT THE GIFT' : capsule.type === 'clue' ? 'CLUE UNLOCKED' : 'MYSTERY CAPSULE'}</p>
+      <h2 id="reveal-title">{capsule.headline || 'Your capsule says…'}</h2>
       <p className="reveal-message">{capsule.message}</p>
       <div className="modal-date">Collected {new Date(capsule.openedAt).toLocaleDateString('en-SG', { timeZone: CONFIG.timezone, day: 'numeric', month: 'short' })}</div>
       <button type="button" className="button button-pink" onClick={onClose}>Got it <span>✓</span></button>
