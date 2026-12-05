@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { CONFIG } from './config.js';
 import { birthdayLabel, countdownParts, getBirthdayState, singaporeDateKey } from './time.js';
 
-const PROGRESS_KEY = 'birthday-claw-progress-v2';
+const PROGRESS_KEY = 'birthday-claw-progress-v3';
 
 function readProgress(key = PROGRESS_KEY) {
   try {
