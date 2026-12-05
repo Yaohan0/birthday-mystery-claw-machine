@@ -4,9 +4,9 @@ import { birthdayLabel, countdownParts, getBirthdayState, singaporeDateKey } fro
 
 const PROGRESS_KEY = 'birthday-claw-progress-v1';
 
-function readProgress() {
+function readProgress(key = PROGRESS_KEY) {
   try {
-    const saved = JSON.parse(localStorage.getItem(PROGRESS_KEY) || '[]');
+    const saved = JSON.parse(localStorage.getItem(key) || '[]');
     return Array.isArray(saved) ? saved : [];
   } catch {
     return [];
@@ -73,10 +73,11 @@ function CapsuleReveal({ capsule, onClose }) {
   </div>;
 }
 
-function FinalReveal({ year }) {
+function FinalReveal({ year, preview = false }) {
   return <main className="final-screen">
     <Confetti count={76} />
     <div className="final-card">
+      {preview && <div className="preview-label">PREVIEW</div>}
       <div className="final-kicker">✦ THE BIG REVEAL ✦</div>
       <div className="cake-illustration" aria-hidden="true"><span>🧁</span><i>✦</i><b>✧</b></div>
       <p className="eyebrow">IT'S YOUR DAY</p>
@@ -89,14 +90,19 @@ function FinalReveal({ year }) {
 }
 
 export default function App() {
+  const query = new URLSearchParams(window.location.search);
+  const preview = query.get('preview') === '1' || query.get('preview') === 'final';
+  const previewFinal = query.get('preview') === 'final';
+  const progressKey = preview ? `${PROGRESS_KEY}-preview` : PROGRESS_KEY;
   const [now, setNow] = useState(() => new Date());
-  const [progress, setProgress] = useState(readProgress);
+  const [progress, setProgress] = useState(() => readProgress(progressKey));
   const [selectedId, setSelectedId] = useState(null);
   const [animating, setAnimating] = useState(false);
   const [revealed, setRevealed] = useState(null);
   const [birthdayConfetti, setBirthdayConfetti] = useState(false);
   const greetingShown = useRef(false);
-  const mode = getBirthdayState(now);
+  const birthdayState = getBirthdayState(now);
+  const mode = previewFinal ? { ...birthdayState, mode: 'final' } : preview ? { ...birthdayState, mode: 'machine' } : birthdayState;
   const today = singaporeDateKey(now);
   const openedToday = progress.find((item) => item.date === today);
   const selectedCapsule = CONFIG.capsules.find((capsule) => capsule.id === selectedId);
@@ -109,7 +115,7 @@ export default function App() {
 
   useEffect(() => {
     if (mode.mode !== 'machine') return;
-    const seenKey = `birthday-claw-greeting-${mode.p.year}`;
+    const seenKey = `birthday-claw-greeting-${mode.p.year}${preview ? '-preview' : ''}`;
     if (greetingShown.current) return;
     greetingShown.current = true;
     if (!sessionStorage.getItem(seenKey)) {
@@ -118,23 +124,30 @@ export default function App() {
       const timer = window.setTimeout(() => setBirthdayConfetti(false), 6500);
       return () => window.clearTimeout(timer);
     }
-  }, [mode.mode, mode.p.year]);
+  }, [mode.mode, mode.p.year, preview]);
 
   function startTurn() {
     if (!selectedCapsule || openedToday || animating) return;
     setAnimating(true);
     window.setTimeout(() => {
       const item = { ...selectedCapsule, date: today, openedAt: new Date().toISOString() };
-      const next = [item, ...readProgress()];
+      const next = [item, ...readProgress(progressKey)];
       setProgress(next);
-      localStorage.setItem(PROGRESS_KEY, JSON.stringify(next));
+      localStorage.setItem(progressKey, JSON.stringify(next));
       setRevealed(item);
       setAnimating(false);
       setSelectedId(null);
     }, 2300);
   }
 
-  if (mode.mode === 'final') return <FinalReveal year={displayYear} />;
+  function resetPreview() {
+    localStorage.removeItem(progressKey);
+    setProgress([]);
+    setSelectedId(null);
+    setRevealed(null);
+  }
+
+  if (mode.mode === 'final') return <FinalReveal year={displayYear} preview={preview} />;
 
   if (mode.mode === 'countdown') {
     return <main className="page-shell locked-page">
@@ -159,13 +172,14 @@ export default function App() {
     {birthdayConfetti && <Confetti count={58} />}
     <header className="game-header">
       <div className="top-note"><span className="tiny-star">✦</span> YOUR BIRTHDAY MYSTERY <span className="tiny-star">✦</span></div>
+      {preview && <div className="preview-banner"><span>PREVIEW MODE · Your test progress is separate</span><button type="button" onClick={resetPreview}>Reset demo</button><a href="?preview=final">See final screen</a></div>}
       <div className="birthday-banner"><span className="banner-icon">🎂</span><div><strong>Happy birthday, {CONFIG.recipientName}!</strong><span>{CONFIG.unlockMessage}</span></div><span className="banner-icon">🎉</span></div>
     </header>
     <section className="game-layout">
       <div className="game-copy">
         <div className="eyebrow pill"><span className="live-dot" /> THE MACHINE IS OPEN</div>
-        <h1>Pick a capsule.<br /><em>Find a little joy.</em></h1>
-        <p className="intro">Choose one mystery capsule for today. Some are clues, some are silly, and all of them are just for you.</p>
+        <h1>Pick a capsule.<br /><em>See what’s inside.</em></h1>
+        <p className="intro">A little birthday game. Pick one capsule to reveal a clue, a joke, or a birthday message.</p>
         <div className="daily-status">{openedToday ? <><span className="status-check">✓</span><div><strong>Today's surprise is open!</strong><small>Come back after midnight for another.</small></div></> : <><span className="status-sparkle">✦</span><div><strong>One little mystery each day</strong><small>Your next pick arrives at midnight SGT.</small></div></>}</div>
         {!openedToday && <button className="button button-pink play-button" type="button" onClick={startTurn} disabled={!selectedId || animating}>
           {animating ? 'The claw is on its way…' : selectedId ? 'Grab my capsule' : 'Choose a capsule'} <span>{animating ? '✦' : '♡'}</span>
@@ -179,7 +193,7 @@ export default function App() {
       </div>
     </section>
     <section className="collection-section">
-      <div className="collection-heading"><div><p className="eyebrow">YOUR LITTLE TIME CAPSULES</p><h2>Collected wishes <span>♡</span></h2></div><span className="collection-count">{progress.length} {progress.length === 1 ? 'wish' : 'wishes'}</span></div>
+      <div className="collection-heading"><div><p className="eyebrow">YOUR LITTLE TIME CAPSULES</p><h2>Collected messages <span>♡</span></h2></div><span className="collection-count">{progress.length} {progress.length === 1 ? 'message' : 'messages'}</span></div>
       {progress.length === 0 ? <div className="empty-collection"><span>✧</span><p>Your collection is waiting for its first little surprise.</p></div> : <div className="collection-list">{progress.map((item, index) => <button className="collection-item" key={`${item.date}-${item.id}-${index}`} type="button" onClick={() => setRevealed(item)}>
         <span className={`collection-token capsule-${item.color}`}>{item.emoji}</span><span className="collection-info"><strong>{new Date(`${item.date}T12:00:00Z`).toLocaleDateString('en-SG', { timeZone: CONFIG.timezone, day: 'numeric', month: 'long', year: 'numeric' })}</strong><small>{item.message}</small></span><span className="collection-arrow">↗</span>
       </button>)}</div>}
