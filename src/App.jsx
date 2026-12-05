@@ -81,7 +81,7 @@ function FinalReveal({ year, preview = false }) {
       <div className="final-kicker">✦ THE BIG REVEAL ✦</div>
       <div className="cake-illustration" aria-hidden="true"><span>🧁</span><i>✦</i><b>✧</b></div>
       <p className="eyebrow">IT'S YOUR DAY</p>
-      <h1>Happy birthday,<br /><em>{CONFIG.recipientName}!</em></h1>
+      <h1>{CONFIG.recipientName ? <>Happy birthday,<br /><em>{CONFIG.recipientName}!</em></> : 'Happy birthday!'}</h1>
       <div className="final-message">{CONFIG.finalMessage}</div>
       <div className="final-date">A little birthday magic · {birthdayLabel(year)}</div>
       <div className="final-sparkles" aria-hidden="true">✧　♡　✦　♡　✧</div>
@@ -173,7 +173,7 @@ export default function App() {
     <header className="game-header">
       <div className="top-note"><span className="tiny-star">✦</span> YOUR BIRTHDAY MYSTERY <span className="tiny-star">✦</span></div>
       {preview && <div className="preview-banner"><span>PREVIEW MODE · Your test progress is separate</span><button type="button" onClick={resetPreview}>Reset demo</button><a href="?preview=final">See final screen</a></div>}
-      <div className="birthday-banner"><span className="banner-icon">🎂</span><div><strong>Happy birthday, {CONFIG.recipientName}!</strong><span>{CONFIG.unlockMessage}</span></div><span className="banner-icon">🎉</span></div>
+      <div className="birthday-banner"><span className="banner-icon">🎂</span><div><strong>Happy birthday{CONFIG.recipientName ? `, ${CONFIG.recipientName}` : ''}!</strong><span>{CONFIG.unlockMessage}</span></div><span className="banner-icon">🎉</span></div>
     </header>
     <section className="game-layout">
       <div className="game-copy">

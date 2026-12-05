@@ -3,7 +3,7 @@ export const CONFIG = {
   birthday: { month: 12, day: 23 },
   timezone: 'Asia/Singapore',
   finalReveal: { hour: 22, minute: 0 },
-  recipientName: 'Birthday Star',
+  recipientName: '',
   machineName: 'The Little Mystery Club',
   unlockMessage: 'The machine is awake. Pick a capsule and see what you find!',
   finalMessage: 'Happy birthday! Hope you have a fun day, enjoy some good food, and have a great year ahead. 🎂',
