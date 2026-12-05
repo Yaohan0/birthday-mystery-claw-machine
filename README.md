@@ -14,6 +14,8 @@ Open `src/config.js` and edit:
 
 The countdown unlocks at 12:00 AM Singapore time on the birthday. The final reveal appears at the configured time that day. The final screen stays visible after the reveal until the next yearly countdown cycle.
 
+To try the machine before the birthday, add `?preview=1` to the live site URL. Preview progress is stored separately and has a **Reset demo** button. Add `?preview=final` to view the final reveal screen.
+
 ## Run locally
 
 Install Node.js 20 or newer, then from this folder run:
